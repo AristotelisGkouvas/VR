@@ -162,9 +162,9 @@ namespace QuestMarkerApp.Models
                 return;
             }
             ShowUi(shown && !UiState.AnyModal);
-            // No texture under the heat; on site nothing but the heat (ModelOverlay keeps the
-            // fill blended there so the alpha counts).
-            Shader.SetGlobalFloat(HeatOnlyId, 1f);
+            // Office: the heat over the texture (Opacity); on site nothing but the heat
+            // (ModelOverlay keeps the fill blended there so the alpha counts).
+            Shader.SetGlobalFloat(HeatOnlyId, WorkMode.IsField ? 1f : 0f);
             Shader.SetGlobalFloat(HeatSeeThroughId, WorkMode.IsField ? 1f : 0f);
             if (Time.unscaledTime < nextCompute) return;
             nextCompute = Time.unscaledTime + RecomputeSeconds;
