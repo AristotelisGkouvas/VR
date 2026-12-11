@@ -15,8 +15,14 @@
 % STIX Two: ύφος Times με πλήρη ελληνικά· κείμενο και μαθηματικά (STIX Two Math) από την
 % ίδια οικογένεια. Υπάρχει σε TeX Live και Overleaf.
 % Sans (πλαίσια οδηγιών, ετικέτες): Noto Sans, με όνομα αρχείου για τον ίδιο λόγο με το mono.
-\setmainfont{STIXTwoText-Regular.otf}[BoldFont=STIXTwoText-Bold.otf, ItalicFont=STIXTwoText-Italic.otf,
-  BoldItalicFont=STIXTwoText-BoldItalic.otf]
+% Το πρότυπο του Τμήματος (template_Diploma_CSE_UoI-16.docx) χρησιμοποιεί Cambria 11pt.
+% Αν η Cambria υπάρχει (Windows, Office) τη χρησιμοποιούμε· αλλιώς (Overleaf, Linux) STIX Two,
+% ύφος Times, που επιτρέπουν οι οδηγίες συγγραφής του Τμήματος.
+\IfFontExistsTF{Cambria}
+  {\def\ThesisMainFont{Cambria}\def\ThesisMainFontOpts{}}
+  {\def\ThesisMainFont{STIXTwoText-Regular.otf}%
+   \def\ThesisMainFontOpts{BoldFont=STIXTwoText-Bold.otf,ItalicFont=STIXTwoText-Italic.otf,BoldItalicFont=STIXTwoText-BoldItalic.otf}}
+\edef\ThesisSetMain{\noexpand\setmainfont{\ThesisMainFont}[\ThesisMainFontOpts]}\ThesisSetMain
 \setsansfont{NotoSans-Regular.ttf}[BoldFont=NotoSans-Bold.ttf,
   ItalicFont=NotoSans-Italic.ttf, BoldItalicFont=NotoSans-BoldItalic.ttf]
 % Μονοδιάστατη με ελληνικά (ονόματα αρχείων όπως Οδηγός_Διπλωματικής.md). Με όνομα αρχείου TTF,
@@ -24,8 +30,7 @@
 \setmonofont{DejaVuSansMono.ttf}[Scale=MatchLowercase,
   BoldFont=DejaVuSansMono-Bold.ttf, ItalicFont=DejaVuSansMono-Oblique.ttf,
   BoldItalicFont=DejaVuSansMono-BoldOblique.ttf]
-\newfontfamily\greekfont{STIXTwoText-Regular.otf}[BoldFont=STIXTwoText-Bold.otf, ItalicFont=STIXTwoText-Italic.otf,
-  BoldItalicFont=STIXTwoText-BoldItalic.otf]
+\edef\ThesisSetGreek{\noexpand\newfontfamily\noexpand\greekfont{\ThesisMainFont}[\ThesisMainFontOpts]}\ThesisSetGreek
 \newfontfamily\greekfontsf{NotoSans-Regular.ttf}[BoldFont=NotoSans-Bold.ttf,
   ItalicFont=NotoSans-Italic.ttf, BoldItalicFont=NotoSans-BoldItalic.ttf]
 \newfontfamily\greekfonttt{DejaVuSansMono.ttf}[Scale=MatchLowercase,
@@ -35,41 +40,53 @@
 % ---------------- Μαθηματικά -----------------------------------------
 \usepackage{amsmath,amssymb}
 \usepackage{unicode-math}
-\setmathfont{STIX Two Math}
+\setmathfont{STIXTwoMath-Regular.otf}
 % Το «→» δεν υπάρχει στη STIX Two Text: παίρνεται από τη γραμματοσειρά μαθηματικών.
 \usepackage{newunicodechar}
 \newunicodechar{→}{\ensuremath{\rightarrow}}
 \usepackage{siunitx}
 \sisetup{output-decimal-marker={,}, group-separator={.}, detect-all}
 
-% ---------------- Σελίδα ---------------------------------------------
-\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm,headheight=15pt]{geometry}
+% ---------------- Σελίδα (κατά το πρότυπο του Τμήματος) -------------
+% Περιθώρια του προτύπου: 3,17 cm αριστερά/δεξιά, 2,54 cm πάνω/κάτω. Διάστιχο 1,5, πλήρης στοίχιση.
+\usepackage[a4paper,top=2.54cm,bottom=2.54cm,left=3.17cm,right=3.17cm]{geometry}
 \usepackage{setspace}
 \onehalfspacing
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\nouppercase{\leftmark}}
 \fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrulewidth}{0pt}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 \usepackage{titlesec}
-\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{16pt}{\Huge}
-\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+% Κεφάλαιο: «Κεφάλαιο 1. Τίτλος», έντονα 22pt, νέα σελίδα, μεγάλο κενό από πάνω (όπως το Heading 1 του προτύπου).
+\titleformat{\chapter}[block]{\normalfont\fontsize{22}{28}\bfseries\raggedright}{\chaptertitlename\ \thechapter.}{0.4em}{}
+\titleformat{name=\chapter,numberless}[block]{\normalfont\fontsize{22}{28}\bfseries\raggedright}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{2.2cm}{1cm}
+\titleformat{\section}{\normalfont\fontsize{16}{20}\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\fontsize{13}{17}\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
 
 % ---------------- Εικόνες, πίνακες, διαγράμματα ----------------------
 \usepackage{graphicx}
+\usepackage{xcolor}
 \graphicspath{{../figures/}{../figures/generated/}}
 \usepackage{float}
 \usepackage{booktabs,tabularx,multirow,longtable}
 \usepackage{adjustbox}
-\usepackage[font=small,labelfont=bf]{caption}
+% Λεζάντες όπως το στυλ Caption του προτύπου: πλάγια, 9pt, σκούρο μπλε, «Εικόνα 2.1.».
+% Στους πίνακες η λεζάντα μπαίνει πάνω, στις εικόνες κάτω (οδηγίες συγγραφής του Τμήματος).
+\definecolor{captionblue}{HTML}{1F497D}
+\usepackage[font={footnotesize,it,color=captionblue},labelsep=period,justification=centering]{caption}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
 \usepackage{subcaption}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usepackage{xcolor}
 
 % ---------------- Κώδικας --------------------------------------------
 \usepackage{listings}
@@ -113,14 +130,14 @@
     \prop_gput:Nnn \g__thesis_ref_one_prop {#1} {#2}
     \prop_gput:Nnn \g__thesis_ref_many_prop {#1} {#3}
   }
-\thesis_refname:nnn {ch}  {κεφάλαιο}   {κεφάλαια}
-\thesis_refname:nnn {sec} {ενότητα}    {ενότητες}
-\thesis_refname:nnn {fig} {σχήμα}      {σχήματα}
-\thesis_refname:nnn {tab} {πίνακας}    {πίνακες}
-\thesis_refname:nnn {eq}  {εξίσωση}    {εξισώσεις}
-\thesis_refname:nnn {alg} {αλγόριθμος} {αλγόριθμοι}
-\thesis_refname:nnn {app} {παράρτημα}  {παραρτήματα}
-\thesis_refname:nnn {lst} {απόσπασμα}  {αποσπάσματα}
+\thesis_refname:nnn {ch}  {Κεφάλαιο}   {Κεφάλαια}
+\thesis_refname:nnn {sec} {Ενότητα}    {Ενότητες}
+\thesis_refname:nnn {fig} {Εικόνα}     {Εικόνες}
+\thesis_refname:nnn {tab} {Πίνακας}    {Πίνακες}
+\thesis_refname:nnn {eq}  {Εξίσωση}    {Εξισώσεις}
+\thesis_refname:nnn {alg} {Αλγόριθμος} {Αλγόριθμοι}
+\thesis_refname:nnn {app} {Παράρτημα}  {Παραρτήματα}
+\thesis_refname:nnn {lst} {Απόσπασμα}  {Αποσπάσματα}
 \seq_new:N \l__thesis_ref_seq
 \seq_new:N \l__thesis_ref_out_seq
 \tl_new:N \l__thesis_ref_kind_tl
@@ -188,5 +205,16 @@
   \newcommand{\todo}[1]{\begin{todobox}#1\end{todobox}}
   \newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
 \fi
-\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\protected\def\code#1{\texttt{\detokenize{#1}}}
 \newcommand{\en}[1]{\textenglish{#1}}
+
+% ---------------- Ονόματα κατά το πρότυπο του Τμήματος ---------------
+% Οι οδηγίες: κεφαλαίο αρχικό όταν ακολουθεί αριθμός («στην Εικόνα 2», «στην Ενότητα 1.2»).
+\gappto\captionsgreek{%
+  \renewcommand{\figurename}{Εικόνα}%
+  \renewcommand{\tablename}{Πίνακας}%
+  \renewcommand{\contentsname}{Πίνακας Περιεχομένων}%
+  \renewcommand{\listfigurename}{Κατάλογος Εικόνων}%
+  \renewcommand{\listtablename}{Κατάλογος Πινάκων}%
+  \renewcommand{\chaptername}{Κεφάλαιο}%
+  \renewcommand{\appendixname}{Παράρτημα}}

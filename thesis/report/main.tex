@@ -3,7 +3,7 @@
 %  Μεταγλώττιση: XeLaTeX + Biber   (latexmk -xelatex main.tex)
 %  Overleaf: Menu › Compiler: XeLaTeX
 % =====================================================================
-\documentclass[a4paper,12pt,oneside,openany]{report}
+\documentclass[a4paper,11pt,oneside,openany]{report}
 
 % Οι σημειώσεις καθοδήγησης (\guide, \todo) κρύβονται με \FinalVersiontrue στο setup.tex.
 \input{setup}
@@ -17,22 +17,23 @@
 \newcommand{\ThesisSubtitleEn}{Geo-Registered Rendering of Sensors and 3D Models on Meta Quest~3}
 \newcommand{\AuthorEl}{Αριστοτέλης Γκούβας}            % έλεγξε την ορθογραφία
 \newcommand{\AuthorEn}{Aristotelis Gkouvas}
-\newcommand{\StudentId}{\fillin{ΑΜ}}
-\newcommand{\SupervisorEl}{\fillin{Ονοματεπώνυμο, βαθμίδα}}
+\newcommand{\StudentId}{\fillin{ΑΜ}}              % δεν μπαίνει στο εξώφυλλο του προτύπου· χρειάζεται στις διαφάνειες
+\newcommand{\SupervisorEl}{\fillin{Όνομα Επιβλέποντος}}
 \newcommand{\University}{Πανεπιστήμιο Ιωαννίνων}
 \newcommand{\School}{\fillin{Σχολή}}
 \newcommand{\Department}{\fillin{Τμήμα}}
 \newcommand{\ThesisPlace}{Ιωάννινα}
-\newcommand{\ThesisDate}{\fillin{Μήνας} 2027}
+\newcommand{\ThesisDate}{\fillin{Μήνας} 2027}       % το πρότυπο: «Ιωάννινα, <Μήνας>, <Έτος>»
 
 \begin{document}
 
 % ---------------- Εισαγωγικές σελίδες (λατινική αρίθμηση) ------------
 \pagenumbering{roman}
+% Σειρά κατά το πρότυπο του Τμήματος: Εξώφυλλο, Ευχαριστίες, Περίληψη, Abstract, Πίνακας Περιεχομένων.
 \input{frontmatter/titlepage}
-\input{frontmatter/committee}
 \input{frontmatter/acknowledgements}
 \input{frontmatter/abstract}
+% Το πρότυπο δεν έχει σελίδα επιτροπής· αν τη ζητήσει ο επιβλέπων: \input{frontmatter/committee}
 
 \tableofcontents
 \listoffigures
@@ -42,14 +43,15 @@
 % ---------------- Κυρίως κείμενο --------------------------------------
 \cleardoublepage
 \pagenumbering{arabic}
+% Δομή κατά τον οδηγό του Τμήματος (δομή.docx και οδηγίες συγγραφής):
+% Εισαγωγή (με σχετικές εργασίες), Υπόβαθρο και Εργαλεία, Μέθοδος (σε δύο κεφάλαια:
+% σχεδίαση και υλοποίηση), Αποτελέσματα, Συμπεράσματα και μελλοντικές κατευθύνσεις.
 \input{chapters/01-introduction}
 \input{chapters/02-background}
-\input{chapters/03-related-work}
-\input{chapters/04-design}
-\input{chapters/05-implementation}
-\input{chapters/06-evaluation}
-\input{chapters/07-discussion}
-\input{chapters/08-conclusions}
+\input{chapters/03-design}
+\input{chapters/04-implementation}
+\input{chapters/05-evaluation}
+\input{chapters/06-conclusions}
 
 % ---------------- Βιβλιογραφία ---------------------------------------
 \printbibliography[heading=bibintoc,title={Βιβλιογραφία}]

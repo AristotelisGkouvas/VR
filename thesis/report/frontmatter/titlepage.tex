@@ -1,24 +1,38 @@
-% Σελίδα τίτλου. Αν το τμήμα δίνει δικό του πρότυπο εξωφύλλου, αντικατέστησε αυτό το αρχείο.
+% Εξώφυλλο κατά το πρότυπο του Τμήματος (template_Diploma_CSE_UoI-16.docx):
+% γαλάζια κάθετη λωρίδα αριστερά, λογότυπο του Τμήματος κάτω αριστερά, τίτλος, συγγραφέας,
+% «Διπλωματική Εργασία», επιβλέπων, τόπος και ημερομηνία, και το όνομα του Τμήματος στα ελληνικά
+% και στα αγγλικά με μπλε γραμμή ανάμεσα. Θέσεις και μεγέθη από το .docx του προτύπου.
 \begin{titlepage}
-  \centering
-  {\large\scshape \University\par}
-  \vspace{0.3cm}
-  {\large \School\par}
-  {\large \Department\par}
-  \vspace{3cm}
-  {\Large\bfseries Διπλωματική Εργασία\par}
-  \vspace{1.2cm}
-  {\LARGE\bfseries \ThesisTitleEl\par}
-  \vspace{0.35cm}
-  {\Large \ThesisSubtitleEl\par}
-  \vspace{0.8cm}
-  {\large\itshape\selectlanguage{english} \ThesisTitleEn\\ \ThesisSubtitleEn\par}
-  \vspace{2.5cm}
-  {\Large \AuthorEl\par}
-  \vspace{0.2cm}
-  {\normalsize ΑΜ: \StudentId\par}
-  \vfill
-  {\large Επιβλέπων: \SupervisorEl\par}
-  \vspace{1.5cm}
-  {\large \ThesisPlace, \ThesisDate\par}
+\definecolor{uoiband}{HTML}{9BD2ED}
+\definecolor{uoirule}{HTML}{0070C0}
+\begin{tikzpicture}[remember picture,overlay]
+  % Λωρίδα: 2,5 cm πλάτος, από ~3,1 cm έως ~27 cm από την κορυφή.
+  \fill[uoiband] ([xshift=2.33cm,yshift=-3.06cm]current page.north west) rectangle ++(2.5cm,-24cm);
+  % Λογότυπο πάνω στη λωρίδα, κάτω αριστερά.
+  \node[anchor=south west,inner sep=0pt] at ([xshift=1.6cm,yshift=4.1cm]current page.south west)
+    {\includegraphics[width=3.9cm]{uoi_cse_logo.png}};
+  % Όνομα Τμήματος.
+  \node[anchor=south west,inner sep=0pt,text width=13.4cm,align=left]
+      at ([xshift=6.3cm,yshift=4.6cm]current page.south west) {%
+    \linespread{1}\selectfont\fontsize{16}{19}\bfseries\scshape
+    Τμήμα Μηχ. Η/Υ \& Πληροφορικής\\
+    Πανεπιστήμιο Ιωαννίνων\\[-0.35em]
+    {\color{uoirule}\rule{12.06cm}{1.5pt}}\\[0.1em]
+    {\fontsize{13}{16}\selectfont\textenglish{Department of Computer Science \& Engineering}\\
+    \textenglish{University of Ioannina}}};
+\end{tikzpicture}
+
+\noindent\hspace*{1.8cm}\begin{minipage}[t][17cm][t]{13.4cm}
+  \centering\linespread{1.15}\selectfont
+  \vspace*{1.2cm}
+  {\fontsize{17}{22}\bfseries \ThesisTitleEl\\ \ThesisSubtitleEl\par}
+  \vspace{2.2cm}
+  {\fontsize{15}{19}\bfseries \AuthorEl\par}
+  \vspace{2.2cm}
+  {\fontsize{15}{19}\bfseries Διπλωματική Εργασία\par}
+  \vspace{2.4cm}
+  {\fontsize{13}{17}\selectfont Επιβλέπων: \SupervisorEl\par}
+  \vspace{2.2cm}
+  {\fontsize{13}{17}\selectfont \ThesisPlace, \ThesisDate\par}
+\end{minipage}
 \end{titlepage}
