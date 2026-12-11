@@ -23,7 +23,7 @@
   \code{/api/clear} & POST & Διαγραφή όλων των σημείων \\
   \code{/api/undo} & POST & Αναίρεση της τελευταίας αλλαγής σημείων \\
   \code{/api/layer} & POST & Φίλτρο ορατού στρώματος \\
-  \code{/api/project} & POST & Φόρτωση έργου ευθυγράμμισης \\
+  \code{/api/project} & GET, POST & Κατάσταση / φόρτωση έργου ευθυγράμμισης \\
   \code{/api/project/reset} & POST & Επαναφορά της ευθυγράμμισης του έργου \\
   \code{/api/calibrate/start} & POST & Έναρξη βαθμονόμησης με σημεία \\
   \code{/api/calibrate} & POST & Αποστολή πραγματικών συντεταγμένων σημείου \\
@@ -34,15 +34,18 @@
   \code{/api/session} & GET, POST & Εξαγωγή / εισαγωγή συνεδρίας \\
   \code{/api/session/new} & POST & Νέα ονομασμένη συνεδρία \\
   \code{/api/model} & POST & Μεταφόρτωση μοντέλου (OBJ, DXF ή zip) \\
+  \code{/api/model/{name}} & DELETE & Διαγραφή μοντέλου από τη συσκευή \\
   \code{/api/models} & GET & Λίστα μοντέλων στη συσκευή \\
   \code{/api/fieldnotes} & GET & Σημειώσεις πεδίου \\
   \code{/api/fieldnotes/photo/{file}} & GET & Φωτογραφία σημείωσης πεδίου (JPEG) \\
   \code{/api/reports}, \code{/api/reports/{file}} & GET & Αναφορές διαδρομών επιθεώρησης \\
   \code{/api/fieldtest}, \code{/api/fieldtest/{file}} & GET & Αρχεία CSV της δοκιμής anchors \\
+  \code{/api/accuracy}, \code{/api/accuracy/{file}} & GET & Αρχεία CSV της μέτρησης ακρίβειας ευθυγράμμισης \\
+  \code{/api/perf}, \code{/api/perf/{file}} & GET & Αρχεία CSV της καταγραφής απόδοσης \\
   \bottomrule
 \end{longtable}
 
-\review{Ο πίνακας είναι από το README και τη λίστα διαδρομών του \code{LocalAPIServer.cs}. Έλεγξε τις μεθόδους του \code{/api/model} (μεταφόρτωση, διαγραφή) και του \code{/api/project} στον κώδικα, και αν υπάρχουν endpoints που λείπουν.}
+Ο πίνακας ελέγχθηκε με τη λίστα διαδρομών του \code{LocalAPIServer.cs}.
 
 \section{Κωδικοί απάντησης}
 
