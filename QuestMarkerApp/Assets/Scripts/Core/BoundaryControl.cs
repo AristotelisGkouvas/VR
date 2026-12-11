@@ -80,10 +80,28 @@ namespace QuestMarkerApp.Core
             if (manager != null && manager.shouldBoundaryVisibilityBeSuppressed != suppress)
             {
                 manager.shouldBoundaryVisibilityBeSuppressed = suppress;
+                requestedAt = Time.unscaledTime;
+                stuckLogged = false;
                 Debug.Log($"[Boundary] Suppression requested: {suppress}" + (immersive ? " (life-size model)" : ""));
+            }
+            // OVRManager retries every frame but logs only the first refusal ("required to be on",
+            // normal while passthrough starts) and never the success: log what Horizon OS actually did.
+            bool actual = IsSuppressed;
+            if (actual != lastActual)
+            {
+                lastActual = actual;
+                Debug.Log($"[Boundary] Guardian {(actual ? "hidden" : "shown")}");
+            }
+            if (suppress && !actual && !stuckLogged && Time.unscaledTime - requestedAt > 5f)
+            {
+                stuckLogged = true;
+                Debug.LogWarning("[Boundary] Guardian still shown 5 s after the request: Horizon OS refuses to hide it");
             }
 #endif
         }
+
+        private bool lastActual, stuckLogged;
+        private float requestedAt;
 
 #if !MOBILE_PREVIEW
         /// <summary>Passthrough fades in and out over this long instead of cutting, seconds.</summary>

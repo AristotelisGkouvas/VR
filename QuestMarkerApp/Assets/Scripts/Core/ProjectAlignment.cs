@@ -1308,6 +1308,16 @@ namespace QuestMarkerApp.Core
                     lastMessage = L.T("Τα σημεία ακουμπήθηκαν στο ίδιο μέρος. Ακούμπησε το καθένα στη δική του θέση.",
                         "The points were touched at the same spot. Touch each one at its own position.");
                 }
+                else if (!ScaleMatches(spread, measuredSpread))
+                {
+                    // Touches spread over 0.5 m for points tens of metres apart (practising at a desk):
+                    // a rigid fit still "solves" with an RMS of metres, and an anchor brought it back
+                    // as a proposal the user accepted. A rotation cannot change size: refuse it.
+                    float scale = (float)Math.Sqrt(measuredSpread / spread);
+                    Debug.LogWarning($"[Project] Touches span {scale:P0} of the points' layout: not solved");
+                    lastMessage = L.T($"Τα αγγίγματα απέχουν μεταξύ τους {scale:P0} της πραγματικής απόστασης των σημείων. Ακούμπησε κάθε σημείο στη θέση του στον χώρο.",
+                        $"The touches are {scale:P0} as far apart as the points really are. Touch each point at its place on site.");
+                }
                 else
                 {
                     solvedYawDeg = (float)(Math.Atan2(sSin, sCos) * 180.0 / Math.PI);
@@ -1354,6 +1364,14 @@ namespace QuestMarkerApp.Core
         // ------------------------------------------------------------------
         //  Diagnostics
         // ------------------------------------------------------------------
+
+        /// <summary>Touches lie within ±25 % of the points' own spread: far wider than touch error
+        /// (2 cm on a 1 m baseline is 3 %), far narrower than a desk rehearsal of a site.</summary>
+        internal static bool ScaleMatches(double spread, double measuredSpread)
+        {
+            double ratio = Math.Sqrt(measuredSpread / spread);
+            return ratio >= 0.75 && ratio <= 1.0 / 0.75;
+        }
 
         // Best next control point: the unplaced one whose nearest placed neighbour is
         // furthest away — a longer, wider baseline pins the rotation down hardest.

@@ -81,7 +81,8 @@ namespace QuestMarkerApp.Core
         /// <summary>Eye buffer while a heavy model is up. 1.15 keeps the centre sharp; foveation covers the edge.</summary>
         private const float EyeHeavy = 1.15f;
         /// <summary>Triangles at which the model is heavy on its own, opaque or not.</summary>
-        private const int HeavyTriangles = 150_000;
+        // Measured 9/12 at 90 Hz (OVR Metrics Tool): 500k keeps 90 fps, GPU p95 8 ms of 11.1; 1M passes the frame.
+        private const int HeavyTriangles = 500_000;
         /// <summary>A see-through mesh overdraws the whole building, so the bar is lower.</summary>
         private const int HeavyTransparentTriangles = 50_000;
 

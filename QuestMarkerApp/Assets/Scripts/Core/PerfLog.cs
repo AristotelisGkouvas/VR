@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using QuestMarkerApp.Markers;
@@ -15,7 +16,7 @@ namespace QuestMarkerApp.Core
     /// produced them: refresh rate, foveation, eye buffer, markers, model triangles, heatmap.
     /// OVR Metrics Tool measures the same on the headset, but cannot say which scenario was up.
     /// The menu row cycles off → on → on without the heavy-model cut (DisplayPerformance.AutoReduceOff)
-    /// → off, so the 150 000-triangle threshold can be measured too; column auto_reduce says which.
+    /// → off, so the 500 000-triangle threshold can be measured too; column auto_reduce says which.
     /// Files: persistentDataPath/perf/perf-yyyy-MM-dd.csv, also at GET /api/perf.
     /// </summary>
     public class PerfLog : MonoBehaviour
@@ -41,6 +42,10 @@ namespace QuestMarkerApp.Core
         /// <summary>The menu row's value.</summary>
         public static string MenuValue => !Active ? L.T("Όχι", "Off")
             : DisplayPerformance.AutoReduceOff ? Status + L.T(" · χωρίς μείωση", " · no cut") : Status;
+
+        private const string Header =
+            "timestamp,session_id,app_version,mode,refresh_req_hz,refresh_hz,foveation,eye_scale,markers,model_tris,heatmap," +
+            "fps,worst_frame_ms,dropped,cpu_ms,gpu_ms,battery_pct,battery_temp_c,auto_reduce,gpu_util_pct";
 
         private static PerfLog instance;
 
@@ -81,10 +86,11 @@ namespace QuestMarkerApp.Core
                 string folder = Path.Combine(Application.persistentDataPath, FolderName);
                 Directory.CreateDirectory(folder);
                 file = Path.Combine(folder, $"perf-{DateTime.Now:yyyy-MM-dd}.csv");
+                // Today's file from an older build has other columns: a file of its own then.
+                if (File.Exists(file) && File.ReadLines(file).FirstOrDefault()?.TrimStart('﻿') != Header)
+                    file = Path.Combine(folder, $"perf-{DateTime.Now:yyyy-MM-dd-HHmm}.csv");
                 if (!File.Exists(file))
-                    File.WriteAllText(file,
-                        "timestamp,session_id,app_version,mode,refresh_req_hz,refresh_hz,foveation,eye_scale,markers,model_tris,heatmap," +
-                        "fps,worst_frame_ms,dropped,cpu_ms,gpu_ms,battery_pct,battery_temp_c,auto_reduce\n", new UTF8Encoding(true));
+                    File.WriteAllText(file, Header + "\n", new UTF8Encoding(true));
                 Status = L.T("Καταγράφει…", "Recording…");
                 Debug.Log($"[Perf] Logging to {file}");
             }
@@ -96,6 +102,28 @@ namespace QuestMarkerApp.Core
                 enabled = false;
             }
         }
+
+        // OVRManager.batteryTemperature is 0 under OpenXR; Android's sticky battery broadcast
+        // has it, in tenths of a degree. 0 when it cannot be read.
+        private static float BatteryTemperature()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var filter = new AndroidJavaObject("android.content.IntentFilter", "android.intent.action.BATTERY_CHANGED");
+                using var intent = activity.Call<AndroidJavaObject>("registerReceiver", null, filter);
+                return intent != null ? intent.Call<int>("getIntExtra", "temperature", 0) / 10f : 0f;
+            }
+            catch (Exception e)
+            {
+                if (!tempWarned) { tempWarned = true; Debug.LogWarning("[Perf] Battery temperature unreadable: " + e.Message); }
+            }
+#endif
+            return 0f;
+        }
+        private static bool tempWarned;
 
         private void ResetWindow()
         {
@@ -115,10 +143,13 @@ namespace QuestMarkerApp.Core
             if (rate > 0f && dt > DroppedFactor / rate) dropped++;
 
             // Needs Player Settings › Frame Timing Stats (on); zeros where the platform has none.
+            // cpuFrameTime on Quest is the whole frame period (11.1 ms at 90 Hz, waits included):
+            // the main thread's work is its frame time less the wait for Present.
             FrameTimingManager.CaptureFrameTimings();
             if (FrameTimingManager.GetLatestTimings(1, timings) > 0)
             {
-                if (timings[0].cpuFrameTime > 0) { cpuSum += timings[0].cpuFrameTime; cpuCount++; }
+                double cpu = timings[0].cpuMainThreadFrameTime - timings[0].cpuMainThreadPresentWaitTime;
+                if (cpu > 0) { cpuSum += cpu; cpuCount++; }
                 if (timings[0].gpuFrameTime > 0) { gpuSum += timings[0].gpuFrameTime; gpuCount++; }
             }
 
@@ -152,10 +183,16 @@ namespace QuestMarkerApp.Core
             sb.Append(gpuCount > 0 ? (gpuSum / gpuCount).ToString("0.00", inv) : "").Append(',');
             float battery = SystemInfo.batteryLevel;
             sb.Append(battery >= 0f ? (battery * 100f).ToString("0", inv) : "").Append(',');
-#if !MOBILE_PREVIEW && !UNITY_EDITOR
-            sb.Append(OVRManager.batteryTemperature.ToString("0.0", inv));
-#endif
+            float temp = BatteryTemperature();
+            if (temp > 0f) sb.Append(temp.ToString("0.0", inv));
             sb.Append(',').Append(DisplayPerformance.AutoReduceOff ? '0' : '1');
+            sb.Append(',');
+#if !MOBILE_PREVIEW && !UNITY_EDITOR
+            // Quest gives apps no GPU frame time (gpu_ms stays empty); its GPU load stands in.
+#pragma warning disable CS0612 // obsolete, but the SDK offers no other GPU load
+            if (OVRPlugin.gpuUtilSupported) sb.Append((OVRPlugin.gpuUtilLevel * 100f).ToString("0", inv));
+#pragma warning restore CS0612
+#endif
             sb.Append('\n');
             try { File.AppendAllText(file, sb.ToString()); }
             catch (Exception e)

@@ -174,9 +174,10 @@ namespace QuestMarkerApp.Core
             var save = anchor.SaveAnchorAsync();
             while (!save.IsCompleted) yield return null;
             if (anchor == null || anchor != ovrAnchor) yield break; // replaced meanwhile
-            if (!save.GetResult().Success)
+            var saved = save.GetResult(); // read once, as in LoadPersistentAnchor
+            if (!saved.Success)
             {
-                Fail(L.T("Αποθήκευση spatial anchor απέτυχε: ", "Saving the spatial anchor failed: ") + save.GetResult().Status);
+                Fail(L.T("Αποθήκευση spatial anchor απέτυχε: ", "Saving the spatial anchor failed: ") + saved.Status);
                 yield break;
             }
 
@@ -207,9 +208,10 @@ namespace QuestMarkerApp.Core
             var found = new List<OVRSpatialAnchor.UnboundAnchor>();
             var load = OVRSpatialAnchor.LoadUnboundAnchorsAsync(new[] { uuid }, found);
             while (!load.IsCompleted) yield return null;
-            if (!load.GetResult().Success || found.Count == 0)
+            var loaded = load.GetResult(); // an OVRTask gives its result once: a second GetResult throws
+            if (!loaded.Success || found.Count == 0)
             {
-                Debug.LogWarning($"[SpatialAnchor] Saved anchor {uuid} not found ({load.GetResult().Status})");
+                Debug.LogWarning($"[SpatialAnchor] Saved anchor {uuid} not found ({loaded.Status})");
                 done(false);
                 yield break;
             }
