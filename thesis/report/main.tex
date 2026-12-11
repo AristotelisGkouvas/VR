@@ -38,6 +38,8 @@
 \tableofcontents
 \listoffigures
 \listoftables
+\listofalgorithms
+\lstlistoflistings
 \input{frontmatter/abbreviations}
 
 % ---------------- Κυρίως κείμενο --------------------------------------
@@ -58,6 +60,7 @@
 
 % ---------------- Παραρτήματα ----------------------------------------
 \appendix
+\addtocontents{toc}{\protect\renewcommand{\protect\TocChapPrefix}{Παράρτημα\ }}
 % Τα παραρτήματα αριθμούνται Α, Β, … (ελληνικά) στο κείμενο· οι εσωτερικοί σύνδεσμοι του PDF θέλουν λατινικούς.
 \renewcommand{\theHchapter}{app.\arabic{chapter}}% \Alph δίνει κι αυτό ελληνικά με το polyglossia
 \input{appendices/a-api}

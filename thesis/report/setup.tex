@@ -68,6 +68,12 @@
 \titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
+% Στα περιεχόμενα τα κεφάλαια γράφονται «Κεφάλαιο 1. Τίτλος», όπως στον Πίνακα Περιεχομένων του προτύπου.
+% Μετά το \appendix το main.tex γράφει στο .toc αλλαγή σε «Παράρτημα».
+\usepackage{titletoc}
+\newcommand{\TocChapPrefix}{Κεφάλαιο\ }
+\titlecontents{chapter}[0pt]{\addvspace{0.7em}\bfseries}
+  {\TocChapPrefix\thecontentslabel.\enspace}{}{\hfill\contentspage}
 
 % ---------------- Εικόνες, πίνακες, διαγράμματα ----------------------
 \usepackage{graphicx}
@@ -102,13 +108,13 @@
 }
 \lstset{style=code}
 \renewcommand{\lstlistingname}{Απόσπασμα}
-\renewcommand{\lstlistlistingname}{Κατάλογος αποσπασμάτων κώδικα}
+\renewcommand{\lstlistlistingname}{Κατάλογος Αποσπασμάτων Κώδικα}
 
 % ---------------- Αλγόριθμοι -----------------------------------------
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \floatname{algorithm}{Αλγόριθμος}
-\renewcommand{\listalgorithmname}{Κατάλογος αλγορίθμων}
+\renewcommand{\listalgorithmname}{Κατάλογος Αλγορίθμων}
 
 % ---------------- Βιβλιογραφία ---------------------------------------
 \usepackage{csquotes}

@@ -5,6 +5,8 @@
 
 \section{Endpoints}
 
+Ο \cref{tab:api-full} δίνει όλες τις διαδρομές του εξυπηρετητή.
+
 \begin{longtable}{@{}p{4.6cm}p{1.6cm}p{8cm}@{}}
   \caption{Endpoints του τοπικού API.}\label{tab:api-full}\\
   \toprule
@@ -49,6 +51,8 @@
 
 \section{Κωδικοί απάντησης}
 
+Ο \cref{tab:api-errors} δίνει τους κωδικούς σφάλματος που επιστρέφει ο εξυπηρετητής.
+
 \begin{table}[htbp]
   \centering\small
   \caption{Κωδικοί σφάλματος.}
@@ -63,14 +67,16 @@
     408 & Το σώμα δεν διαβάστηκε εγκαίρως \\
     413 & Σώμα JSON πάνω από 512\,KB ή μοντέλο πάνω από 300\,MB \\
     429 & Υπέρβαση ορίου ρυθμού (60/λεπτό χωρίς κλειδί, 600/λεπτό με κλειδί) ή αποκλεισμός μετά από 10 λάθος κλειδιά· επικεφαλίδα \code{Retry-After} \\
-    503 & Η εφαρμογή δεν απάντησε εγκαίρως (π.χ. συσκευή σε αναμονή) ή η ουρά εντολών είναι γεμάτη· επικεφαλίδα \code{Retry-After} \\
+    503 & Η εφαρμογή δεν απάντησε εγκαίρως (για παράδειγμα συσκευή σε αναμονή) ή η ουρά εντολών είναι γεμάτη· επικεφαλίδα \code{Retry-After} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \section{Παράδειγμα: αποστολή σημείων}
 
-\begin{lstlisting}[language=bash,caption={Αποστολή σημείων με cURL.}]
+Το \cref{lst:curl} δείχνει την αποστολή ενός σημείου.
+
+\begin{lstlisting}[language=bash,caption={Αποστολή σημείων με cURL.},label={lst:curl}]
 curl -X POST http://<quest-ip>:8080/api/coordinates \
      -H "Content-Type: application/json" \
      -H "X-Api-Key: <key>" \
