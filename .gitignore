@@ -63,3 +63,10 @@ QuestMarkerApp/Assets/_Recovery/
 QuestMarkerApp/Assets/_Recovery.meta
 _removed_*/
 *.slnx
+
+# ---- Local only (public repo): headset backups, raw captures, private notes ----
+thesis/data/quest_backup_*/
+thesis/figures/videos/
+thesis/figures/screens/2026-12-11/
+thesis/presentation/
+QuestMarkerApp/build.log
