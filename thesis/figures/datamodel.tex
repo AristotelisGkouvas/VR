@@ -1,0 +1,48 @@
+% Διάγραμμα κλάσεων (UML, TikZ) του μοντέλου δεδομένων. Ονόματα κλάσεων και πεδίων όπως στον
+% κώδικα (API/ProjectData.cs, Core/ProjectAlignment.cs).
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  cls/.style={draw, rectangle split, rectangle split parts=2, fill=white,
+              rectangle split part fill={blue!10, white}, align=left, inner sep=3pt,
+              text width=46mm},
+  assoc/.style={thick},
+  m/.style={font=\sffamily\tiny, inner sep=1pt},
+]
+\node[cls] (proj) at (0,0) {%
+  \textbf{ProjectRequest} (έργο)
+  \nodepart{second}
+  name : string\\
+  crs : string\\
+  terrawebProjectId : int\\
+  gridYawDeg : float\\
+  points : ProjectPoint[]};
+
+\node[cls] (pt) at (7.2,0) {%
+  \textbf{ProjectPoint} (σημείο)
+  \nodepart{second}
+  id : string \quad(\texttt{QM-…} = κωδικός QR)\\
+  e, n, h : double\\
+  label, color, icon : string\\
+  sensorId, typeLabel : string;\; typeId : int\\
+  alertState : none | reference | alert | alarm\\
+  latestDate, notes : string\\
+  inactive : bool};
+
+\node[cls] (save) at (0,-4.2) {%
+  \textbf{SaveData} (ευθυγράμμιση έργου)
+  \nodepart{second}
+  project : ProjectRequest\\
+  placements : SavedPlacement[]\\
+  frame : int};
+
+\node[cls] (pl) at (7.2,-4.2) {%
+  \textbf{SavedPlacement} (τοποθέτηση)
+  \nodepart{second}
+  id : string\\
+  local : Vector3 \quad(στο σύστημα του anchor)};
+
+\draw[assoc] (proj.east) -- node[m, above, pos=0.12]{1} node[m, above, pos=0.88]{0..*} node[m, below]{περιέχει} (pt.west);
+\draw[assoc] (save.north) -- node[m, right, pos=0.12]{1} node[m, right, pos=0.88]{1} node[m, left]{αφορά} (proj.south);
+\draw[assoc] (save.east) -- node[m, above, pos=0.12]{1} node[m, above, pos=0.88]{0..*} node[m, below]{έχει} (pl.west);
+\draw[assoc, dashed, -{Stealth[length=2mm]}] (pl.north) -- node[m, right]{id} (pt.south);
+\end{tikzpicture}
