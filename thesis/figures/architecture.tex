@@ -1,6 +1,6 @@
 % Διάγραμμα αρχιτεκτονικής (TikZ). Χρήση: \input{../figures/architecture} μέσα σε figure.
-% Τα ονόματα κλάσεων/αρχείων είναι τα πραγματικά του QuestMarkerApp.
-% Πλέγμα: 4 στήλες (c0..c3) × 5 γραμμές. Οι κάθετες ροές περνούν από ελεύθερες στήλες.
+% Τα ονόματα κλάσεων είναι τα πραγματικά του QuestMarkerApp. Δύο επίπεδα: νέφος και συσκευή
+% (η εργασία είναι επίδειξη: τα εργαλεία υπολογιστή και ο τοπικός εξυπηρετητής δεν περιγράφονται).
 \begin{tikzpicture}[
   font=\sffamily\scriptsize,
   comp/.style={draw, rounded corners=2pt, fill=white, align=center,
@@ -13,51 +13,35 @@
 \def\cA{0} \def\cB{3.7} \def\cC{7.4} \def\cD{11.1}
 
 % ---------------- Νέφος ---------------------------------------------------
-\node[comp] (tw)  at (\cC, 0)    {Terraweb\\(REST, JWT)};
+\node[comp] (tw)  at (\cB, 0)    {Terraweb\\(REST, JWT)};
 \node[comp] (wit) at (\cD, 0)    {Wit.ai\\(φωνή, προαιρετικό)};
 
-% ---------------- PC στο LAN ----------------------------------------------
-\node[comp] (bridge)  at (\cA, -2.6) {\texttt{terraweb\_bridge.py}\\\texttt{send\_project.py}};
-\node[comp] (models)  at (\cB, -2.6) {\texttt{send\_model.py}\\\texttt{model\_prep.py}};
-\node[comp] (cserver) at (\cD, -2.6) {\texttt{coordinate\_server.py}\\long-poll \texttt{/api/events}};
-
 % ---------------- Quest ---------------------------------------------------
-\node[comp] (api)   at (\cA, -5.2) {\texttt{LocalAPIServer} :8080\\\texttt{ApiSecurity}};
-\node[comp] (twc)   at (\cC, -5.2) {\texttt{TerrawebClient}\\\texttt{LiveAlerts}};
-\node[comp] (push)  at (\cD, -5.2) {\texttt{WebSocketPushClient}\\\texttt{NetworkDiscovery}};
+\node[comp] (twc)   at (\cB, -2.6) {\texttt{TerrawebClient}\\\texttt{LiveAlerts}};
+\node[comp] (cache) at (\cC, -2.6) {\texttt{OfflineCache}\\(αποθήκευση στη συσκευή)};
 
-\node[comp] (align) at (\cA, -6.8) {\texttt{ProjectAlignment}\\\texttt{CoordinateTransform}};
-\node[comp] (anch)  at (\cB, -6.8) {\texttt{SpatialAnchorManager}\\\texttt{AnchorFieldTest}};
-\node[comp] (sess)  at (\cC, -6.8) {\texttt{SessionManager}\\\texttt{OfflineCache}};
+\node[comp] (align) at (\cA, -4.2) {\texttt{ProjectAlignment}\\\texttt{QrAlignment}};
+\node[comp] (anch)  at (\cA, -5.8) {\texttt{SpatialAnchorManager}};
 
-\node[comp] (mark)  at (\cA, -8.4) {\texttt{MarkerManager}\\\texttt{HistoryRibbons}};
-\node[comp] (model) at (\cB, -8.4) {\texttt{ModelOverlay}\\\texttt{ModelHeatmap}};
-\node[comp] (ui)    at (\cD, -8.4) {\texttt{MainMenu}, \texttt{SensorCard}\\\texttt{VoiceCommands}};
+\node[comp] (mark)  at (\cB, -5.8) {\texttt{MarkerManager}\\\texttt{HistoryRibbons}, \texttt{LimitBars}};
+\node[comp] (model) at (\cC, -5.8) {\texttt{ModelOverlay}\\\texttt{ModelHeatmap}};
+\node[comp] (ui)    at (\cD, -5.8) {\texttt{MainMenu}, \texttt{SensorCard}\\\texttt{VoiceCommands}};
 
 % ---------------- Επίπεδα ---------------------------------------------------
 \begin{scope}[on background layer]
-  \node[tier=gray,  fit=(bridge.west |- tw.north)(wit)] (cloudT) {};
-  \node[tier=green, fit=(bridge)(cserver)] (pcT) {};
-  \node[tier=blue,  fit=(api)(push)(mark)(ui)] (questT) {};
+  \node[tier=gray,  fit=(align.west |- tw.north)(wit)] (cloudT) {};
+  \node[tier=blue,  fit=(twc)(cache)(align)(anch)(mark)(ui)] (questT) {};
 \end{scope}
 \node[tiertitle] at (cloudT.west) {Νέφος};
-\node[tiertitle] at (pcT.west)    {PC (Python)};
 \node[tiertitle] at (questT.west) {Meta Quest 3 (Unity, C\#)};
 
 % ---------------- Ροές -----------------------------------------------------
-% Νέφος → PC / Quest (οι ετικέτες στο κενό ανάμεσα στα επίπεδα)
-\draw[flow] (tw.south west) -- node[lbl, pos=0.35]{αισθητήρες έργου} (bridge.north east);
-\draw[flow, <->] (tw) -- node[lbl, pos=0.18]{HTTPS: μετρήσεις,\\ιστορικό, συναγερμοί} (twc);
-% PC → Quest
-\draw[flow] (bridge) -- node[lbl, pos=0.5]{POST /api/project} (api);
-\draw[flow] (models.south) -- node[lbl, pos=0.45]{POST /api/model\\(zip)} (api.north east);
-\draw[flow] (cserver) -- node[lbl, pos=0.5]{push} (push);
-% Φωνή: γύρω από τα επίπεδα, από δεξιά
+\draw[flow, <->] (tw) -- node[lbl, pos=0.45]{HTTPS: αισθητήρες, μετρήσεις,\\ιστορικό, όρια, συναγερμοί} (twc);
+\draw[flow, <->] (twc) -- (cache);
 \draw[flow, <->, dashed] (wit.east) -- ++(0.9,0) |- (ui.east);
-% Μέσα στο Quest
-\draw[flow] (api) -- (align);
+\draw[flow] (twc.west) -| (align.north);
 \draw[flow] (align) -- (anch);
-\draw[flow] (align) -- (mark);
-\draw[flow] (align.south east) -- (model.north west);
-\draw[flow] (twc) -- (sess);
+\draw[flow] (twc) -- (mark);
+\draw[flow] (align.south east) -- (mark.north west);
+\draw[flow] (mark) -- (model);
 \end{tikzpicture}
