@@ -86,4 +86,4 @@ curl -X POST http://<quest-ip>:8080/api/coordinates \
           "clearExisting":false,"removeMissing":false}'
 \end{lstlisting}
 
-Τα πεδία \code{x}, \code{y}, \code{z} είναι σε μέτρα, με το \code{y} προς τα πάνω. Το \code{clearExisting} διαγράφει όλα τα σημεία πριν από την εισαγωγή, και το \code{removeMissing} διαγράφει όσα λείπουν από το αίτημα (συγχρονισμός). Αντί για \code{x/y/z}, ένα σημείο μπορεί να δοθεί με \code{latitude}, \code{longitude}, \code{altitude} και \code{"crs":"gps"}, αφού οριστεί πρώτα αρχή με \code{/api/gps-origin}.
+Τα πεδία \code{x}, \code{y}, \code{z} είναι σε μέτρα, με το \code{y} προς τα πάνω. Το \code{clearExisting} διαγράφει όλα τα σημεία πριν από την εισαγωγή και το \code{removeMissing} διαγράφει όσα λείπουν από το αίτημα (συγχρονισμός). Αντί για \code{x/y/z}, ένα σημείο μπορεί να δοθεί με \code{latitude}, \code{longitude}, \code{altitude} και \code{"crs":"gps"}, αφού οριστεί πρώτα αρχή με \code{/api/gps-origin}.
